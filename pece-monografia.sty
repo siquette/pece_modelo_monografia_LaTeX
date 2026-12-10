@@ -1,0 +1,292 @@
+% =====================================================================
+% pece-monografia.sty
+% Estilo da Monografia da Especializacao em Inteligencia Artificial
+% PECE - Escola Politecnica da USP
+%
+% Recriado a partir do PDF "TEMPLATE_MONOGRAFIA.pdf" (LuaLaTeX,
+% fontes Linux Libertine/Biolinum, biblatex autor-data).
+% Compilar com LuaLaTeX + Biber, com -shell-escape (por causa do minted).
+%
+% Voce normalmente NAO precisa mexer aqui. Os dados do trabalho
+% (autor, titulo, orientador...) ficam no main.tex.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pece-monografia}[2026/12/10 Monografia PECE - Esp. IA]
+
+% ---------------------------------------------------------------------
+% 1. Idioma, fontes e pagina
+% ---------------------------------------------------------------------
+\RequirePackage[english,brazil]{babel}   % o ultimo e o idioma principal
+\RequirePackage{fontspec}
+% Fontes chamadas pelo nome do arquivo .otf: funciona igual no Overleaf
+% e numa instalacao local do TeX Live.
+% Numbers=OldStyle reproduz os numeros "de texto" do original (2002, 2.1...)
+\setmainfont{LinLibertine}[
+  Extension      = .otf,
+  UprightFont    = *_R,
+  BoldFont       = *_RB,
+  ItalicFont     = *_RI,
+  BoldItalicFont = *_RBI,
+  Numbers        = OldStyle]
+\setsansfont{LinBiolinum}[
+  Extension      = .otf,
+  UprightFont    = *_R,
+  BoldFont       = *_RB,
+  ItalicFont     = *_RI,
+  Numbers        = Lining]
+
+\RequirePackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=3cm,
+  headheight=15pt,headsep=0.9cm,footskip=1.3cm]{geometry}
+\RequirePackage{setspace}               % 1,5 no texto, simples no resto
+\RequirePackage{csquotes}
+
+% ---------------------------------------------------------------------
+% 2. Pacotes de conteudo (os mesmos que o modelo demonstra)
+% ---------------------------------------------------------------------
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}              % respiro entre itens de lista
+\setlist[itemize,enumerate]{itemsep=9pt}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}           % mostra "end if", "end while"
+\RequirePackage{minted}                 % codigo com destaque (precisa -shell-escape)
+\RequirePackage{neuralnetwork}          % desenho de redes feed-forward
+\renewcommand{\listalgorithmname}{Lista de Algoritmos}
+
+% ---------------------------------------------------------------------
+% 3. Referencias: biblatex autor-data (como no PDF original)
+%    Ex.: (ver Russell e Norvig 2002, p. 10) / Vaswani et al. (2017)
+% ---------------------------------------------------------------------
+\RequirePackage[backend=biber,style=authoryear,maxcitenames=2,
+  maxbibnames=3,uniquelist=false,uniquename=false]{biblatex}
+
+% ---------------------------------------------------------------------
+% 4. Links (cor marrom no sumario/listas, azul em citacoes e URLs)
+% ---------------------------------------------------------------------
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=brown,citecolor=blue,urlcolor=blue,
+  bookmarksnumbered=true}
+
+% ---------------------------------------------------------------------
+% 5. Dados do trabalho (preenchidos no main.tex)
+% ---------------------------------------------------------------------
+\makeatletter
+\newcommand{\autor}[1]{\def\pece@autor{#1}}
+\newcommand{\autorficha}[1]{\def\pece@autorficha{#1}}
+\newcommand{\autorabreviado}[1]{\def\pece@autorabrev{#1}}
+\newcommand{\autorreferencia}[1]{\def\pece@autorref{#1}}
+\newcommand{\titulo}[1]{\def\pece@titulo{#1}}
+\newcommand{\tituloingles}[1]{\def\pece@tituloen{#1}}
+\newcommand{\orientador}[1]{\def\pece@orientador{#1}}
+\newcommand{\ano}[1]{\def\pece@ano{#1}}
+\newcommand{\numpaginas}[1]{\def\pece@paginas{#1}}
+\newcommand{\palavraschave}[1]{\def\pece@palavras{#1}}
+\newcommand{\keywords}[1]{\def\pece@keywords{#1}}
+\newcommand{\palavrasficha}[1]{\def\pece@palavrasficha{#1}}
+\newcommand{\versao}[1]{\def\pece@versao{#1}}
+\versao{Versão Original}
+
+% Linhas fixas da instituicao
+\newcommand{\pece@instituicao}{%
+  Universidade de São Paulo\\
+  Escola Politécnica\\
+  Programa de Educação Continuada em Engenharia\\
+  Especialização em Inteligência Artificial}
+\newcommand{\pece@natureza}{%
+  Monografia apresentada ao Programa de Educação Continuada em Engenharia
+  da Escola Politécnica da Universidade de São Paulo como parte dos
+  requisitos para conclusão do curso de Especialização em Inteligência
+  Artificial.}
+\newcommand{\pece@tipo}{Monografia (Especialização em Inteligência
+  Artificial) -- Escola Politécnica da Universidade de São Paulo.
+  PECE -- Programa de Educação Continuada em Engenharia.}
+
+% ---------------------------------------------------------------------
+% 6. Elementos pre-textuais
+% ---------------------------------------------------------------------
+% Capa
+\newcommand{\imprimircapa}{%
+  \begin{titlepage}
+    \sffamily\centering
+    {\scshape \pece@instituicao\par}
+    \vspace*{\stretch{1.1}}
+    {\large \pece@autor\par}
+    \vspace{1.6em}
+    {\Large\bfseries \pece@titulo\par}
+    \vspace*{\stretch{3}}
+    São Paulo\\[0.3em]
+    \pece@ano
+  \end{titlepage}}
+
+% Folha de rosto (vira a pagina i)
+\newcommand{\imprimirfolhaderosto}{%
+  \begingroup
+  \thispagestyle{empty}
+  \sffamily\centering
+  {\large\addfontfeature{LetterSpace=6}\MakeUppercase{\pece@autor}\par}
+  \vspace*{\stretch{1.2}}
+  {\Large\bfseries \pece@titulo\par}
+  \vspace{0.6em}
+  {\small --- \pece@versao\ ---\par}
+  \vspace*{\stretch{1.3}}
+  \hfill
+  \begin{minipage}{0.53\textwidth}
+    \setlength{\parskip}{0.7em}
+    \justifying
+    \pece@natureza\par
+    \raggedright Orientador: \pece@orientador
+  \end{minipage}\par
+  \vspace*{\stretch{1.5}}
+  São Paulo\\
+  \pece@ano\par
+  \clearpage
+  \endgroup}
+
+% Verso da folha de rosto: autorizacao + ficha catalografica
+% (A ficha oficial e gerada pela Biblioteca da Poli. Quando tiver o PDF
+%  dela, troque o \imprimirficha por \includepdf{ficha.pdf}.)
+\newcommand{\imprimirficha}{%
+  \begingroup
+  \thispagestyle{empty}
+  \sffamily\footnotesize\centering
+  Autorizo a reprodução e divulgação total ou parcial deste trabalho, por
+  qualquer meio convencional ou eletrônico, para fins de estudo e pesquisa,
+  desde que citada a fonte.\par
+  \vspace*{\fill}
+  {\small Catalogação-na-publicação\par}
+  \vspace{0.8em}
+  \fbox{\begin{minipage}{10.6cm}
+    \raggedright\vspace{0.2em}
+    \pece@autorficha\par
+    \hspace*{1.5em}\pece@titulo/ \pece@autorabrev\ -- São Paulo, \pece@ano.\par
+    \hspace*{1.5em}\pece@paginas p.\par\vspace{1em}
+    \hspace*{1.5em}\pece@tipo\par\vspace{1em}
+    \hspace*{1.5em}\pece@palavrasficha\par
+    \noindent I. Universidade de São Paulo. Escola Politécnica. PECE --
+    Programa de Educação Continuada em Engenharia. II.t.\par\vspace{0.2em}
+  \end{minipage}}\par
+  \vspace*{0.4cm}
+  \clearpage
+  \endgroup
+  \setcounter{page}{2}}% a ficha nao conta: dedicatoria = ii
+
+% Dedicatoria (texto no terco inferior da pagina)
+\newenvironment{dedicatoria}
+  {\clearpage\thispagestyle{plain}\vspace*{\stretch{1}}}
+  {\vspace*{\stretch{1}}\clearpage}
+
+% Agradecimentos (titulo no topo, texto no meio da pagina)
+\newenvironment{agradecimentos}
+  {\chapter*{Agradecimentos}\vspace*{\fill}\noindent\ignorespaces}
+  {\vspace*{\fill}\clearpage}
+
+% Epigrafe (no pe da pagina, deslocada a direita)
+\newenvironment{epigrafe}[1]
+  {\clearpage\thispagestyle{plain}\def\pece@epiautor{#1}\vspace*{\fill}%
+   \begin{flushleft}\leftskip=0.27\textwidth}
+  {\par\vspace{0.5em}\hfill--- \textit{\pece@epiautor}\end{flushleft}\clearpage}
+
+% Resumo e Abstract (com a referencia do trabalho no topo)
+\newenvironment{resumo}
+  {\clearpage\phantomsection\addcontentsline{toc}{chapter}{Resumo}%
+   \begin{quote}\small
+   \centerline{\textbf{Resumo}}\vspace{1.5em}
+   \pece@autorref\ \textit{\pece@titulo.} \pece@ano. \pece@tipo\
+   Universidade de São Paulo, São Paulo, \pece@ano.\par\vspace{2.5em}}
+  {\par\vspace{1em}\textbf{Palavras-chave:} \pece@palavras
+   \end{quote}\clearpage}
+
+\newenvironment{resumoingles}
+  {\clearpage\phantomsection\addcontentsline{toc}{chapter}{Abstract}%
+   \begin{otherlanguage}{english}\begin{quote}\small
+   \centerline{\textbf{Abstract}}\vspace{1.5em}
+   \pece@autorref\ \textit{\pece@tituloen.} \pece@ano. \pece@tipo\
+   University of São Paulo, São Paulo, Brazil. \pece@ano.\par\vspace{2.5em}}
+  {\par\vspace{1em}\textbf{Keywords:} \pece@keywords
+   \end{quote}\end{otherlanguage}\clearpage}
+
+% Sumario e listas, com entrada no proprio sumario
+\newcommand{\imprimirsumario}{%
+  \clearpage\phantomsection
+  \addcontentsline{toc}{chapter}{\contentsname}\tableofcontents}
+\newcommand{\imprimirlistas}{%
+  \listofalgorithms                       % nao entra no sumario (como no original)
+  \clearpage\phantomsection
+  \addcontentsline{toc}{chapter}{\listfigurename}\listoffigures
+  \clearpage\phantomsection
+  \addcontentsline{toc}{chapter}{\listtablename}\listoftables}
+
+% ---------------------------------------------------------------------
+% 7. Sumario: "Introducao • 1" (titletoc)
+% ---------------------------------------------------------------------
+\RequirePackage{titletoc}
+\titlecontents{chapter}[2em]{\addvspace{1.1em}\bfseries}
+  {\contentslabel{2em}}{\hspace*{-2em}}
+  {\enspace\textbullet\enspace\normalfont\itshape\thecontentspage}
+\titlecontents{section}[4em]{}
+  {\contentslabel{2em}}{\hspace*{-2em}}
+  {\enspace\textbullet\enspace\thecontentspage}
+\titlecontents{subsection}[6em]{}
+  {\contentslabel{2em}}{\hspace*{-2em}}
+  {\enspace\textbullet\enspace\thecontentspage}
+% listas de figuras/tabelas encostadas na margem
+\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2.3em}}
+\let\l@table\l@figure
+
+% ---------------------------------------------------------------------
+% 8. Titulos de capitulo do miolo: "CAPITULO 1", fio, titulo a direita
+%    (o pre-textual usa o \chapter* padrao, como no original)
+% ---------------------------------------------------------------------
+\RequirePackage{titlesec}
+\newcommand{\pece@numerocap}{\fontsize{40}{40}\selectfont\bfseries
+  \addfontfeature{Numbers=Lining}}
+\newcommand{\pece@estilomiolo}{%
+  \titleformat{\chapter}[display]{\normalfont}
+    {\hfill{\Large\scshape\chaptertitlename}%
+     \rlap{\enspace{\pece@numerocap\thechapter}}}
+    {0pt}
+    {\vspace{2.2ex}\titlerule\vspace{3ex}\filleft\sffamily\bfseries\huge}
+  \titleformat{name=\chapter,numberless}[display]{\normalfont}
+    {\vphantom{\pece@numerocap 1}}
+    {0pt}
+    {\vspace{2.2ex}\titlerule\vspace{3ex}\filleft\sffamily\bfseries\huge}
+  \titlespacing*{\chapter}{0pt}{58pt}{42pt}}
+
+% ---------------------------------------------------------------------
+% 9. Cabecalho do miolo: "3.3. Instrumentos ........ 4"
+% ---------------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{miolo}{\fancyhf{}%
+  \fancyhead[L]{\bfseries\rightmark}\fancyhead[R]{\bfseries\thepage}%
+  \renewcommand{\headrulewidth}{0.5pt}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\renewcommand{\chaptermark}[1]{}
+
+% ---------------------------------------------------------------------
+% 10. Trocas de fase do documento
+% ---------------------------------------------------------------------
+\AddToHook{cmd/frontmatter/after}{\pagestyle{plain}\singlespacing}
+\AddToHook{cmd/mainmatter/after}{%
+  \pece@estilomiolo\pagestyle{miolo}\onehalfspacing}
+\AddToHook{cmd/backmatter/after}{\pagestyle{plain}}
+
+% Apendices e anexos: titulo de capitulo sem numero + secoes sem numero,
+% mas figuras/tabelas numeradas A.1, A.2...
+\newcommand{\apendices}{%
+  \appendix\refstepcounter{chapter}%
+  \chapter*{Apêndices}\addcontentsline{toc}{chapter}{Apêndices}}
+\newcommand{\anexos}{%
+  \chapter*{Anexos}\addcontentsline{toc}{chapter}{Anexos}}
+\newcommand{\apendice}[1]{\section*{Apêndice #1}}
+\newcommand{\anexo}[1]{\section*{Anexo #1}}
+\makeatother
+
+% \justifying para a minipage da folha de rosto
+\providecommand{\justifying}{\rightskip=0pt plus 0pt\leftskip=0pt
+  \parfillskip=0pt plus 1fil\relax}
+
+\endinput
